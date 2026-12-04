@@ -1,0 +1,7 @@
+This map displays the Pineola Bog North Carolina State Natural Area as well as buildings in a 10-mile radius around the Natural Area's centroid. The map provides information about the bog, why the bog is protected, and what impacts that development in the surrounding area can have on the bog's health.
+
+This web map uses, Leaflet, jquery, and ajax libraries for ease of creating the map and syntax use. Bog shape and location data was sourced from the North Carolina Natural Heritage Program. Building location, shape, and property data was sourced from Open Street Maps. The river shapefile came from the USGS Major Hydrology dataset. Geojsons are projected to WGS 1984. 
+
+All the data was processed using ArcGIS Pro. Building data was classified into two types: residential or not residential using the OSM provided "type" field in order to allow map users to better udnerstand the kind of developement occurring in the bog's region. All the data was clipped to a 10 mile buffer around the centroid of the Pineola bog shapefile. The building, river, and bog shapefiles were converted to geojson in using ArcGIS Pro using the "Convert to JSON" tool with the "convert to geojson" option selected. 
+
+Mapped for this article: https://appvoices.org/2014/08/10/exploring-mountain-bogs/ 

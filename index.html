@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Pineola Bog And Local Development</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.0/dist/leaflet.css"/>
+	<link rel="stylesheet" href="https://use.fontawesome.com/releases/v7.0.0/css/all.css">
+
+    <style>
+ 	html, body, #map { width: 100%; height: 100%; margin: 0; background: #fff; }
+
+    .legend {
+        padding: 10px 12px;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+        border-radius: 5px;
+        line-height: 24px;
+        color: #333333;
+        font-family: 'Times New Roman', sans-serif;}
+
+    .legend i {
+        width: 18px;
+        height: 18px;
+        float: left;
+        margin-right: 8px;
+        opacity: 0.8;  }
+
+    #sidebar {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        z-index: 1000;
+        width: 300px;
+        max-height: calc(100% - 40px);
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.9);
+        overflow-y: auto;
+        box-sizing: border-box;}
+
+    #sidebar h1 {
+        font-size: 22px;
+        margin-top: 0;
+            margin-bottom: 15px;
+        line-height: 1.3;}
+
+    #sidebar p {
+        font-size: 14px;
+            line-height: 1.5;
+        margin-bottom: 15px;}
+
+
+    </style>
+    <link href="https://fonts.googleapis.com/css?family=Titillium+Web" rel="stylesheet">
+	<script src="https://unpkg.com/leaflet@1.7.0/dist/leaflet.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-ajax/2.1.0/leaflet.ajax.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.0/jquery.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/chroma-js/1.3.4/chroma.min.js"></script>
+</head>
+
+<body>
+    <div id="map"></div>
+    <div id="sidebar"> 
+    <h1>Pineola Bog and Local Development</h1>
+
+    <p>
+        Pineola Bog is an extraordinarily rare Southern Appalachian Upland Bog ecosystem located in the high country of North Carolina. 
+        It contains a multitude of species that aren't located in any other ecosystem on the planet including the Blue Ridge Bog Huckleberry and Mountain Sweet Pitcher Plant.
+        It also protects species that don't necessarily rely on these upland bogs but that do rely on all kinds of Appalchian Wetlands like the Bog Turtle.
+    </p>
+
+    <p>
+        A strict ecological bog definition requires ombrotrophic conditions, which means the bog recieves water only via precipitation. 
+        Pineola, while retaining many defining bog characteristcs (like a sphagnum moss landsacape, acidic water, and endmic species), also has very close proximity to the Linville River.
+        Development with different scales of proximity to rivers is well documented to impact the river in several ways, including nutrient and pollutant runoff and deposition.
+        How much development has occurred within a ten mile radius of the bog?
+    </p>
+
+    <p>
+        This map displays data within a 10-mile radius of State Natural Area's centroid.
+        Displayed data includes: Residential and non residential buildings, the Pineola Bog area, and major hydrology in the radius.
+    </p>
+</div>
+<script>
+    // 1. Create a map object
+    var mymap = L.map('map', {
+        center: [36.02376888716994, -81.89827548487868], //note that we've centered the map to Pineola
+        zoom: 14, //this line adjusts the starting zoom level of the map
+        maxZoom: 18,//this line sets the maximum zoom level
+        minZoom: 1,//this line sets the minimum zoom level
+        detectRetina: true // detect whether the screen is high resolution or not.
+    });
+
+    //2. Add a basemap
+    var Esri_WorldImagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+	attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community | Data: Open Street Maps, USGS, North Carolina Natural State Heritage Program | Author: Ian Daniel'
+    }).addTo(mymap);
+
+   //3. Load in the osm_buildings data and styling
+   var buildingsLayer = L.geoJson.ajax("assets/osm_buildings.geojson", {
+    onEachFeature: function (feature, layer) { 
+    var buildingName = feature.properties.name;
+    
+    if (!buildingName || buildingName.trim() === "") { // This snippet binds the popups to each feature and tells it to displayu the building name and type (residential or not residential)
+        buildingName = "Unnamed";} 
+        layer.bindPopup( //binds a popup to each building feature
+        "Building: " + buildingName +
+        "<br>Type: " + feature.properties.resi_or_not);
+    },
+    style: function(feature) { //colors a building feature based on it's resi_or_not field
+        if (feature.properties.resi_or_not === "Residential") {
+            return {
+                fillColor: '#2c7bb6',
+                color: '#333333',
+                weight: 0.5,
+                fillOpacity: 0.7};
+        } else if (feature.properties.resi_or_not === "Non-Residential") {
+            return {
+                fillColor: '#fdae61',
+                color: '#333333',
+                weight: 0.5,
+                fillOpacity: 0.7};
+        } else {
+            return {
+                fillColor: '#d7191c',
+                color: '#333333',
+                weight: 0.5,
+                fillOpacity: 0.7
+            };
+        }
+    }}).addTo(mymap);
+
+    //4. Load in the Pineola Bog data and styling
+    var PineolaLayer = L.geoJson.ajax("assets/Pineola.geojson", {
+        onEachFeature: function (feature, layer) {
+            layer.bindPopup("Pineola Bog");
+        }, 
+        style: {
+            fillColor: '#238b45',
+            color: '#00441b',
+            weight: 2,
+            fillOpacity: 0.5}
+    }).addTo(mymap);
+
+    //5. Add the River data and style
+    var riversLayer = L.geoJson.ajax("assets/Rivers.geojson", {
+    style: {
+        color: '#00bfff',
+        weight: 2,
+        opacity: 0.9}
+    }).addTo(mymap);
+
+    //6. Create Leaflet scale bar
+    L.control.scale({
+        position: 'bottomright',
+        imperial: true,
+        metric: true
+    }).addTo(mymap)
+
+    //7. Add the Legend (styled in the CSS style section)
+    var legend = L.control({position: 'bottomright'});
+
+    legend.onAdd = function (mymap) {
+    var div = L.DomUtil.create('div', 'legend');
+    div.innerHTML += '<b>Map Legend</b><br>';
+    div.innerHTML += '<i style="background: #2c7bb6"></i> Residential Building<br>';
+    div.innerHTML += '<i style="background: #fdae61"></i> Non-Residential Building<br>';
+    div.innerHTML += '<i style="background: #d7191c"></i> Other / Unknown Building<br>';
+    div.innerHTML += '<i style="background: #238b45"></i> Pineola Bog<br>';
+    div.innerHTML += '<i style="background: #00bfff"></i> Rivers<br>';
+    return div;
+    };
+    legend.addTo(mymap);
+</script>
+
+</body>
+
+</html>
