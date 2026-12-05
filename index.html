@@ -91,9 +91,16 @@
     });
 
     //2. Add a basemap
-    var Esri_WorldImagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-	attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community | Data: Open Street Maps, USGS, North Carolina Natural State Heritage Program | Author: Ian Daniel'
-    }).addTo(mymap);
+    L.tileLayer(
+    'https://api.mapbox.com/styles/v1/danielim101/cmvtsyv6600vk01pib2h46nh6/tiles/512/{z}/{x}/{y}?access_token=pk.eyJ1IjoiZGFuaWVsaW0xMDEiLCJhIjoiY212cXg5Mmt1MDF0OTJ5b3BqbzMxdzVoeSJ9.9jmJs5GS_SLNWaBmS0vVqg',
+    {
+        tileSize: 512,
+        zoomOffset: -1,
+        maxZoom: 22,
+        attribution:
+        '© <a href="https://www.mapbox.com/about/maps/">Mapbox</a> ' +
+        '© <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>' }
+    ).addTo(mymap);
 
    //3. Load in the osm_buildings data and styling
    var buildingsLayer = L.geoJson.ajax("assets/osm_buildings.geojson", {
